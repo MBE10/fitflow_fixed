@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
+import { AuthProvider } from '@/contexts/AuthContext';
 import { StatusBar } from 'expo-status-bar';
 import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { useFonts } from 'expo-font';
@@ -38,6 +39,7 @@ export default function RootLayout() {
   }
 
   return (
+  <AuthProvider>
     <>
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(drawer)" />
@@ -46,5 +48,6 @@ export default function RootLayout() {
 
       <StatusBar style="light" />
     </>
-  );
+  </AuthProvider>
+);
 }

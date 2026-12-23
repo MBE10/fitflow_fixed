@@ -26,11 +26,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session: s } }) => {
+  const initializeAuth = async () => {
+    const { data: { session: s } } = await supabase.auth.getSession();
+
+    if (s) {
       setSession(s);
-      setUser(s?.user ?? null);
-      setLoading(false);
-    });
+      setUser(s.user);
+    } else {
+      const { data, error } = await supabase.auth.signInAnonymously();
+
+      if (error) {
+        console.error('Anonymous sign-in error:', error.message);
+      } else {
+        setSession(data.session);
+        setUser(data.user);
+      }
+    }
+
+    setLoading(false);
+  };
+
+  initializeAuth();
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
